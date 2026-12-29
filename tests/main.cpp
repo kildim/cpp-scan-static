@@ -43,3 +43,18 @@ TEST(FormatString, Placeholders) {
 
     SUCCEED();
 }
+
+TEST(ParseInput, Values) {
+    constexpr auto fmt = "a:{%d} b:{%s} c:{%u}"_fs;
+    constexpr fixed_string src{"a:42 b:hi c:7"};
+
+    static_assert(parse_input<0, fmt, src, int>() == 42);
+    static_assert(parse_input<1, fmt, src, std::string_view>() == "hi");
+    static_assert(parse_input<2, fmt, src, unsigned>() == 7u);
+
+    // cv-квалифицированные типы
+    static_assert(parse_input<0, fmt, src, const int>() == 42);
+    static_assert(parse_input<0, fmt, src, const volatile int>() == 42);
+
+    SUCCEED();
+}
