@@ -16,11 +16,19 @@ namespace stdx {
 
 namespace details {
 
-// Допустимые целочисленные типы для сканирования: 8/16/32/64-битные знаковые и беззнаковые.
+// Допустимые целочисленные типы для сканирования: только 8/16/32/64-битные
+// знаковые и беззнаковые из <cstdint>. Проверка идёт по точному совпадению с
+// псевдонимами (а не по размеру), чтобы отсечь char, wchar_t, char8_t, bool,
+// long long и прочие типы того же размера.
 template <typename T>
-concept supported_integer = std::integral<std::remove_cv_t<T>> &&
-                            (sizeof(std::remove_cv_t<T>) == 1 || sizeof(std::remove_cv_t<T>) == 2 ||
-                             sizeof(std::remove_cv_t<T>) == 4 || sizeof(std::remove_cv_t<T>) == 8);
+concept supported_integer = std::same_as<std::remove_cv_t<T>, std::int8_t> ||
+                            std::same_as<std::remove_cv_t<T>, std::int16_t> ||
+                            std::same_as<std::remove_cv_t<T>, std::int32_t> ||
+                            std::same_as<std::remove_cv_t<T>, std::int64_t> ||
+                            std::same_as<std::remove_cv_t<T>, std::uint8_t> ||
+                            std::same_as<std::remove_cv_t<T>, std::uint16_t> ||
+                            std::same_as<std::remove_cv_t<T>, std::uint32_t> ||
+                            std::same_as<std::remove_cv_t<T>, std::uint64_t>;
 
 // Концепт, ограничивающий набор типов, с которыми может работать scan.
 // Разрешены целые 8/16/32/64-битные и std::string_view (в т.ч. cv-квалифицированные),
