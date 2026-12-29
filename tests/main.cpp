@@ -26,3 +26,20 @@ TEST(FixedString, Constructors) {
 
     SUCCEED();
 }
+
+TEST(FormatString, Placeholders) {
+    using fmt = decltype("Hello {} {%s} {%u}"_fs);
+
+    static_assert(fmt::number_placeholders == 3);
+    static_assert(fmt::placeholder_positions[0] == std::pair<std::size_t, std::size_t>{6, 7});
+    static_assert(fmt::placeholder_positions[1] == std::pair<std::size_t, std::size_t>{9, 12});
+    static_assert(fmt::placeholder_positions[2] == std::pair<std::size_t, std::size_t>{14, 17});
+
+    // Нет плейсхолдеров
+    static_assert(decltype("plain"_fs)::number_placeholders == 0);
+
+    // Доступ к NTTP снаружи
+    static_assert(decltype("ab"_fs)::fmt.data[0] == 'a');
+
+    SUCCEED();
+}
