@@ -58,3 +58,14 @@ TEST(ParseInput, Values) {
 
     SUCCEED();
 }
+
+TEST(Scan, Basic) {
+    constexpr auto result = stdx::scan<"Values: {%d}, {%s}, {%u}"_fs, fixed_string{"Values: 42, hello, 7"}, int,
+                                       std::string_view, unsigned>();
+
+    static_assert(std::get<0>(result.values()) == 42);
+    static_assert(std::get<1>(result.values()) == "hello");
+    static_assert(std::get<2>(result.values()) == 7u);
+
+    SUCCEED();
+}
