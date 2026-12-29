@@ -34,9 +34,11 @@ struct fixed_string {
     }
 
     // Конструктор из двух указателей: последовательно копирует данные между ними.
+    // Копирование ограничено ёмкостью N (с резервом под нуль-терминатор),
+    // чтобы не выйти за границы массива и всегда завершать строку.
     constexpr fixed_string(const char* first, const char* last) {
         std::size_t i = 0;
-        for (; first != last; ++first, ++i) {
+        for (; first != last && i + 1 < N; ++first, ++i) {
             data[i] = *first;
         }
         if (i < N) {
@@ -62,7 +64,14 @@ struct parse_error : fixed_string<64> {
     // удовлетворял требованиям текстового сообщения static_assert (методы data/size).
     [[nodiscard]] constexpr const char* data() const { return fixed_string<64>::data; }
 
-    [[nodiscard]] constexpr std::size_t size() const { return fixed_string<64>::size(); }
+    // Фактическая длина текста ошибки (без хвостовых нулей буфера).
+    [[nodiscard]] constexpr std::size_t size() const {
+        std::size_t n = 0;
+        while (n < fixed_string<64>::size() && fixed_string<64>::data[n] != '\0') {
+            ++n;
+        }
+        return n;
+    }
 };
 
 // Шаблонный класс для хранения результатов парсинга.

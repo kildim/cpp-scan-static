@@ -32,6 +32,11 @@ TEST(FixedString, Constructors) {
     constexpr fixed_string<6> d{s, s + 5};
     static_assert(d.data[4] == 'o' && d.data[5] == '\0');
 
+    // Диапазон длиннее ёмкости — копирование обрезается, без выхода за границы
+    constexpr const char* long_s = "hello world";
+    constexpr fixed_string<4> e{long_s, long_s + 11};
+    static_assert(e.data[0] == 'h' && e.data[2] == 'l' && e.data[3] == '\0');
+
     SUCCEED();
 }
 

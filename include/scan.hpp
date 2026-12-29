@@ -50,8 +50,9 @@ consteval details::scan_result<Ts...> scan() {
                   "(cv-qualified versions are allowed)");
 
     return [&]<std::size_t... I>(std::index_sequence<I...>) {
-        return details::scan_result<Ts...>{
-            typename details::scan_result<Ts...>::values_type{details::parse_input<static_cast<int>(I), fmt, source, Ts>()...}};
+        using result_type = details::scan_result<Ts...>;
+        return result_type{
+            typename result_type::values_type{details::parse_input<static_cast<int>(I), fmt, source, Ts>()...}};
     }(std::make_index_sequence<sizeof...(Ts)>{});
 }
 
