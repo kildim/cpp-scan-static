@@ -1,37 +1,28 @@
 {
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "label": "GCC: Build Debug app",
-            "type": "shell",
-            "command": [
-                "mkdir ${workspaceFolder}/build ; ",
-                "cd ${workspaceFolder}/build &&",
-                "cmake .. -DCMAKE_BUILD_TYPE=Debug && cmake --build ."
-            ],
-            "presentation": {
-                "clear": true
-            },
-            "hide": false,
-            "group": {
-                "kind": "build"
-            }
-        },
-        {
-            "label": "GCC: Build Release app",
-            "type": "shell",
-            "command": [
-                "mkdir ${workspaceFolder}/build ; ",
-                "cd ${workspaceFolder}/build &&",
-                "cmake .. -DCMAKE_BUILD_TYPE=Release && cmake --build ."
-            ],
-            "presentation": {
-                "clear": true
-            },
-            "hide": false,
-            "group": {
-                "kind": "build"
-            }
-        }
-    ]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "GCC: Build Debug app",
+      "type": "shell",
+      "command": "D=build/host-debug; case \"$PWD\" in /workspaces/*) D=build/debug;; esac; cmake -B \"$D\" -DCMAKE_BUILD_TYPE=Debug && cmake --build \"$D\"",
+      "presentation": {
+        "clear": true
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "GCC: Build Release app",
+      "type": "shell",
+      "command": "D=build/host-release; case \"$PWD\" in /workspaces/*) D=build/release;; esac; cmake -B \"$D\" -DCMAKE_BUILD_TYPE=Release && cmake --build \"$D\"",
+      "presentation": {
+        "clear": true
+      },
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    }
+  ]
 }
