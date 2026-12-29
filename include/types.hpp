@@ -1,13 +1,55 @@
 #pragma once
 
+#include <cstddef>
+
 namespace stdx::details {
 
-// Шаблонный класс, хранящий C-style строку фиксированной длины
-
-// ваш код здесь
+// Шаблонный класс, хранящий C-style строку фиксированной длины.
+// Используется как non-type template parameter для передачи строк в шаблоны.
+template <std::size_t N>
 struct fixed_string {
-    // ваш код здесь
+    // Единственное поле — C-style массив символов размера N.
+    char data[N]{};
+
+    constexpr fixed_string() = default;
+
+    // Конструктор из массива символов, размер которого совпадает с размером класса.
+    template <std::size_t M>
+        requires(M == N)
+    constexpr fixed_string(const char (&str)[M]) {
+        for (std::size_t i = 0; i < N; ++i) {
+            data[i] = str[i];
+        }
+    }
+
+    // Конструктор из массива символов, размер которого меньше размера класса.
+    template <std::size_t M>
+        requires(M < N)
+    constexpr fixed_string(const char (&str)[M]) {
+        static_assert(M <= N, "Source string is longer than fixed_string capacity");
+        for (std::size_t i = 0; i < M; ++i) {
+            data[i] = str[i];
+        }
+    }
+
+    // Конструктор из двух указателей: последовательно копирует данные между ними.
+    constexpr fixed_string(const char* first, const char* last) {
+        std::size_t i = 0;
+        for (; first != last; ++first, ++i) {
+            data[i] = *first;
+        }
+        if (i < N) {
+            data[i] = '\0';
+        }
+    }
+
+    // Размер строки (включая нуль-терминатор, как и у исходного массива).
+    [[nodiscard]] constexpr std::size_t size() const { return N; }
 };
+
+// Правило вывода типа: строка выводится в fixed_string соответствующей длины.
+template <std::size_t M>
+fixed_string(const char (&)[M]) -> fixed_string<M>;
 
 // Шаблонный класс, хранящий fixed_string достаточной длины для хранения ошибки парсинга
 
@@ -18,8 +60,8 @@ struct parse_error {};
 
 template <typename... Ts>
 struct scan_result {
-// ваш код здесь
-// измените реализацию
+    // ваш код здесь
+    // измените реализацию
     int i;
 };
 
