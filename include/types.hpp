@@ -51,10 +51,18 @@ struct fixed_string {
 template <std::size_t M>
 fixed_string(const char (&)[M]) -> fixed_string<M>;
 
-// Шаблонный класс, хранящий fixed_string достаточной длины для хранения ошибки парсинга
+// Шаблонный класс, хранящий fixed_string достаточной длины для хранения ошибки парсинга.
+// Наследуется от fixed_string<64>: этого достаточно для самых длинных сообщений
+// из get_number_placeholders (например, "'}' hasn't been found in appropriate place").
+struct parse_error : fixed_string<64> {
+    using fixed_string<64>::fixed_string;
 
-// ваш код здесь
-struct parse_error {};
+    // Метод data() скрывает одноимённое поле базового класса, чтобы объект
+    // удовлетворял требованиям текстового сообщения static_assert (методы data/size).
+    [[nodiscard]] constexpr const char* data() const { return fixed_string<64>::data; }
+
+    [[nodiscard]] constexpr std::size_t size() const { return fixed_string<64>::size(); }
+};
 
 // Шаблонный класс для хранения результатов парсинга
 
