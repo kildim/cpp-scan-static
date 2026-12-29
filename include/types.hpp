@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <tuple>
 
 namespace stdx::details {
 
@@ -64,13 +65,17 @@ struct parse_error : fixed_string<64> {
     [[nodiscard]] constexpr std::size_t size() const { return fixed_string<64>::size(); }
 };
 
-// Шаблонный класс для хранения результатов парсинга
-
+// Шаблонный класс для хранения результатов парсинга.
+// Хранит кортеж значений указанных типов и предоставляет доступ к ним.
 template <typename... Ts>
 struct scan_result {
-    // ваш код здесь
-    // измените реализацию
-    int i;
+    using values_type = std::tuple<Ts...>;
+
+    // Кортеж отсканированных значений.
+    values_type values_;
+
+    // Удобный доступ к кортежу результатов.
+    [[nodiscard]] constexpr const values_type& values() const { return values_; }
 };
 
 } // namespace stdx::details
