@@ -162,6 +162,20 @@ TEST(Scan, CvQualifiedTypes) {
     SUCCEED();
 }
 
+// 8a. cv-квалифицированный std::string_view
+TEST(Scan, CvQualifiedStringView) {
+    constexpr auto c = scan<"{%s}"_fs, fixed_string{"hi"}, const std::string_view>();
+    static_assert(std::get<0>(c.values()) == "hi");
+
+    constexpr auto v = scan<"{%s}"_fs, fixed_string{"yo"}, volatile std::string_view>();
+    static_assert(std::get<0>(v.values()) == "yo");
+
+    constexpr auto cv = scan<"{%s}"_fs, fixed_string{"ok"}, const volatile std::string_view>();
+    static_assert(std::get<0>(cv.values()) == "ok");
+
+    SUCCEED();
+}
+
 // 9. Строковые данные в начале и конце строки
 TEST(Scan, StringAtEdges) {
     constexpr auto result =

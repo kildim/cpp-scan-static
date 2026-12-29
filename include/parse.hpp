@@ -101,8 +101,9 @@ consteval std::expected<std::remove_cv_t<T>, parse_error> parse_value() {
     return value;
 }
 
-// Строковые данные — подстрока как есть.
-template <std::same_as<std::string_view> T, fixed_string Sub>
+// Строковые данные — подстрока как есть. cv-квалификаторы допускаются.
+template <typename T, fixed_string Sub>
+    requires std::same_as<std::remove_cv_t<T>, std::string_view>
 consteval std::expected<std::remove_cv_t<T>, parse_error> parse_value() {
     return std::string_view(Sub.data, Sub.size() - 1);
 }
@@ -124,9 +125,10 @@ consteval bool specifier_matches() {
 }
 
 // Шаблонная функция, выполняющая преобразование исходных данных в конкретный тип
-// на основе I-го плейсхолдера.
+// на основе I-го плейсхолдера. Возвращает значение без cv-квалификаторов
+// (результат — prvalue; cv снимается, как и в scan_result).
 template <int I, format_string fmt, fixed_string source, typename T>
-consteval T parse_input() {
+consteval std::remove_cv_t<T> parse_input() {
     constexpr auto bounds = get_current_source_for_parsing<I, fmt, source>();
     constexpr std::size_t start = bounds.first;
     constexpr std::size_t end = bounds.second;
@@ -140,7 +142,7 @@ consteval T parse_input() {
 
     constexpr auto result = parse_value<T, sub>();
     static_assert(result.has_value(), result.error());
-    return static_cast<T>(result.value());
+    return result.value();
 }
 
 } // namespace stdx::details
