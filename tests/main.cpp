@@ -1,5 +1,8 @@
+#include <gtest/gtest.h>
+
 #include "scan.hpp"
 
-int main() { 
-    static_assert(stdx::scan<stdx::details::format_string{}, stdx::details::fixed_string{}, int>().i == 42); 
+TEST(Scan, Placeholder) {
+    static_assert(stdx::scan<stdx::details::format_string{}, stdx::details::fixed_string{}, int>().i == 42);
+    SUCCEED();
 }
