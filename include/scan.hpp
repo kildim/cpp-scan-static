@@ -43,7 +43,7 @@ consteval details::scan_result<Ts...> scan() {
 
     return [&]<std::size_t... I>(std::index_sequence<I...>) {
         return details::scan_result<Ts...>{
-            std::tuple<Ts...>{details::parse_input<static_cast<int>(I), fmt, source, Ts>()...}};
+            typename details::scan_result<Ts...>::values_type{details::parse_input<static_cast<int>(I), fmt, source, Ts>()...}};
     }(std::make_index_sequence<sizeof...(Ts)>{});
 }
 

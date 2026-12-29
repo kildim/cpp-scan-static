@@ -67,9 +67,11 @@ struct parse_error : fixed_string<64> {
 
 // Шаблонный класс для хранения результатов парсинга.
 // Хранит кортеж значений указанных типов и предоставляет доступ к ним.
+// cv-квалификаторы с элементов снимаются: значение-результат — prvalue,
+// а tuple с volatile-элементом не является literal-типом (нельзя хранить в constexpr).
 template <typename... Ts>
 struct scan_result {
-    using values_type = std::tuple<Ts...>;
+    using values_type = std::tuple<std::remove_cv_t<Ts>...>;
 
     // Кортеж отсканированных значений.
     values_type values_;
