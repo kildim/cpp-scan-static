@@ -1,16 +1,16 @@
 {
-  "name": "Ubuntu25.04 with GCC15",
+  "name": "Ubuntu 25.04 with GCC 15",
   "build": {
-      "dockerfile": "./Dockerfile",
-      "context": ".",
-      "args": {
-        "USER_UID": "${localEnv:USER_UID}",
-        "USER_GID": "${localEnv:USER_GID}"
-      }
+    "dockerfile": "./Dockerfile",
+    "context": ".",
+    "args": {
+      "USER_UID": "${localEnv:USER_UID:1000}",
+      "USER_GID": "${localEnv:USER_GID:1000}"
+    }
   },
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "remoteUser": "dev",
-  "postStartCommand": "conan profile detect || true",
+  "postStartCommand": "conan profile detect --force",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -20,11 +20,27 @@
         "streetsidesoftware.code-spell-checker-russian",
         "streetsidesoftware.code-spell-checker",
         "matepek.vscode-catch2-test-adapter"
-      ]
+      ],
+      "settings": {
+        "files.eol": "\n",
+        "editor.formatOnSave": true,
+        "clangd.path": "/usr/bin/clangd-20",
+        "clangd.arguments": [
+          "--compile-commands-dir=${workspaceFolder}/build/debug",
+          "--background-index",
+          "--header-insertion=never",
+          "--query-driver=/usr/bin/g++-15,/usr/bin/gcc-15"
+        ],
+        "[cpp]": {
+          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+        },
+        "[c]": {
+          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+        }
+      }
     }
   },
   "mounts": [
-    "source=${env:HOME}/.gitconfig,target=/home/dev/.gitconfig,type=bind,consistency=cached",
-    "source=${env:HOME}/.conan2,target=/home/dev/.conan2,type=bind,consistency=cached"
+    "source=${localEnv:HOME}/.conan2,target=/home/dev/.conan2,type=bind,consistency=cached"
   ]
 }

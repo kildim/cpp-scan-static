@@ -8,8 +8,8 @@
             "type": "lldb",
             "request": "launch",
             "name": "Launch StaticScan",
-            "program": "${workspaceFolder}/build/scan_tests",
-            "cwd": "${workspaceFolder}/build",
+            "program": "${workspaceFolder}/build/debug/scan_tests",
+            "cwd": "${workspaceFolder}/build/debug",
             "preLaunchTask": "GCC: Build Debug app",
             "initCommands": ["settings set target.disable-aslr false"]
         }
